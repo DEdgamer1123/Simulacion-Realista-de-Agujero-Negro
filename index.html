@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gargantua — simulación de un agujero negro de Kerr</title>
+    <meta
+      name="description"
+      content="Una simulación en tiempo real de un agujero negro de Kerr: geodésicas nulas exactas, disco de acreción relativista y corrimiento Doppler. La imagen de Interstellar y la física real, lado a lado."
+    />
+    <meta name="theme-color" content="#050505" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Gargantua — un agujero negro de Kerr, en tiempo real" />
+    <meta
+      property="og:description"
+      content="Geodésicas nulas exactas, disco de acreción y corrimiento Doppler. La imagen de Interstellar y la física real, en la misma escena."
+    />
+    <meta property="og:image" content="./og.webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      role="img"
+      tabindex="0"
+      aria-label="Simulación en tiempo real de un agujero negro de Kerr con un disco de acreción."
+      aria-describedby="scene-desc"
+    ></canvas>
+    <p id="scene-desc" class="sr-only">
+      Un agujero negro de Kerr de 100 millones de masas solares, con un disco delgado en el plano
+      ecuatorial. La luz se integra como geodésicas nulas: la sombra, el anillo de fotones y el arco
+      del disco sobre el agujero son el resultado de la curvatura, no de una textura. Usa las flechas
+      para orbitar, más y menos para acercarte, 0 para volver al encuadre y Espacio para pausar.
+    </p>
+
+    <div class="scrim-top" aria-hidden="true"></div>
+    <div class="scrim-bottom" aria-hidden="true"></div>
+
+    <div class="chrome" id="chrome">
+      <div class="chrome-tl">
+        <h1 class="u-h1">Gargantua</h1>
+        <p class="u-descriptor">Agujero negro de Kerr · 10⁸ M☉</p>
+      </div>
+
+      <div class="chrome-tr">
+        <button class="u-btn" id="openPanel" type="button" aria-haspopup="dialog" aria-label="Abrir el panel de física">
+          La física
+        </button>
+        <button class="u-btn" id="asciiBtn" type="button" aria-pressed="false" aria-label="Ver el render como ASCII">
+          ASCII
+        </button>
+        <button class="u-link" id="objectsBtn" type="button" aria-expanded="false" aria-controls="objects">Objetos</button>
+        <button class="u-btn" id="resetView" type="button" aria-label="Volver al encuadre del preset activo">
+          Reiniciar vista
+        </button>
+      </div>
+
+      <div class="chrome-bl">
+        <div class="readouts" id="readouts">
+          <div class="readout">
+            <span class="u-label">a</span>
+            <span class="u-value" data-readout="a">0.60</span>
+          </div>
+          <div class="readout readout-wide">
+            <span class="u-label">Horizonte</span>
+            <span class="u-value" data-readout="horizon">1.80 M</span>
+          </div>
+          <div class="readout readout-wide">
+            <span class="u-label">ISCO</span>
+            <span class="u-value" data-readout="isco">3.83 M</span>
+          </div>
+          <div class="readout">
+            <span class="u-label">Disco</span>
+            <span class="u-value" data-readout="disk">4500 K</span>
+          </div>
+          <div class="u-readout">
+            <span class="u-label">Masa</span>
+            <span class="u-value" data-readout="mass">1.0×10⁸ M☉</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chrome-bc">
+        <div class="presets" id="presets" role="group" aria-label="Preset de física">
+          <button class="u-btn preset" type="button" data-preset="film" aria-pressed="true" aria-label="Ver el preset Película: a 0.6, disco de 4500 K, sin corrimientos">
+            <span class="dot" aria-hidden="true"></span>Película
+          </button>
+          <button class="u-btn preset" type="button" data-preset="real" aria-pressed="false" aria-label="Ver el preset Física real: a 0.998, disco desde el ISCO, con Doppler">
+            <span class="dot" aria-hidden="true"></span>Física real
+          </button>
+          <button class="u-btn preset" type="button" data-preset="schwarz" aria-pressed="false" aria-label="Ver el preset Schwarzschild: a 0, sombra circular">
+            <span class="dot" aria-hidden="true"></span>Schwarzschild
+          </button>
+          <button class="u-btn preset" type="button" data-preset="star" aria-pressed="false" aria-label="Ver el preset Estrella: disrupción de marea">
+            <span class="dot" aria-hidden="true"></span>Estrella
+          </button>
+          <button class="u-btn repeat" id="tdeRepeat" type="button" hidden aria-label="Repetir la disrupción de marea">↻</button>
+        </div>
+      </div>
+
+      <p class="u-caption caption" id="caption">a = 0.6 · disco de 4500 K · sin corrimientos. La imagen de la película.</p>
+      <p class="u-caption hint" id="hint">Arrastra para orbitar · Rueda: distancia · Shift o Q/E: girar · 0: reset</p>
+
+      <div class="chrome-br">
+        <button class="u-icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="Pausar la animación">
+          <svg id="iconPause" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M6 3.5v9M10 3.5v9" stroke-linecap="square" />
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" hidden>
+            <path d="M5.5 3.2l7 4.8-7 4.8z" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button class="u-icon-btn" id="fsBtn" type="button" aria-label="Entrar en pantalla completa">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="u-btn resume" id="resumeMotion" type="button" hidden>Reanudar movimiento</button>
+    <div class="panel-scrim" id="panelScrim" hidden></div>
+
+    <aside
+      class="panel"
+      id="panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="panelTitle"
+      data-open="false"
+    >
+      <header>
+        <h2 id="panelTitle">La física</h2>
+        <div class="panel-actions">
+          <button class="u-btn panel-reset" id="resetViewPanel" type="button" aria-label="Volver al encuadre del preset activo">Reiniciar vista</button>
+          <button class="u-btn" id="closePanel" type="button">Cerrar</button>
+        </div>
+      </header>
+
+      <div class="panel-body" id="panelBody">
+        <p class="lead">
+          Cada píxel es un rayo de luz trazado hacia atrás en el espaciotiempo de Kerr. Lo que ves no
+          es una textura: es la solución numérica de las geodésicas nulas alrededor de un agujero negro
+          que gira. Las ecuaciones usan <span class="nowrap">G = c = M = 1</span>; la tabla de cifras
+          traduce a km y AU.
+        </p>
+
+        <h3>La métrica</h3>
+        <p>
+          Gargantua no es una esfera: es un agujero negro de Kerr, la solución exacta de las ecuaciones
+          de Einstein para una masa que gira. En coordenadas de Boyer–Lindquist, la geometría queda
+          descrita por Σ, Δ y A; el horizonte está donde Δ = 0.
+        </p>
+        <div
+          class="eq"
+          data-tex="\begin{aligned} ds^2 = {}&amp;-\left(1-\frac{2r}{\Sigma}\right)dt^2 -\frac{4ar\sin^2\theta}{\Sigma}\,dt\,d\varphi \\ &amp;+\frac{\Sigma}{\Delta}\,dr^2+\Sigma\,d\theta^2 +\frac{A\sin^2\theta}{\Sigma}\,d\varphi^2 \end{aligned}"
+        >
+          <span class="eq-fallback">
+            ds² = −(1 − 2r/Σ) dt² − (4ar sin²θ / Σ) dt dφ + (Σ/Δ) dr² + Σ dθ² + (A sin²θ / Σ) dφ²
+          </span>
+        </div>
+        <div class="eq" data-tex="\Sigma=r^2+a^2\cos^2\theta,\quad \Delta=r^2-2r+a^2">
+          <span class="eq-fallback">Σ = r² + a² cos²θ, Δ = r² − 2r + a²</span>
+        </div>
+        <div class="eq" data-tex="A=(r^2+a^2)^2-a^2\Delta\sin^2\theta">
+          <span class="eq-fallback">A = (r² + a²)² − a² Δ sin²θ</span>
+        </div>
+        <div class="eq" data-tex="r_+=1+\sqrt{1-a^2},\quad r_{\mathrm{ergo}}=1+\sqrt{1-a^2\cos^2\theta}">
+          <span class="eq-fallback">r₊ = 1 + √(1 − a²) · r_ergo = 1 + √(1 − a² cos²θ)</span>
+        </div>
+        <p>
+          El horizonte sale de Δ = 0: <span class="nowrap">r₊ = 1 + √(1 − a²)</span>. A a = 0.6 está
+          en 1.80 M; a a = 0.998, en 1.06 M. La ergósfera, donde nada puede quedarse quieto respecto de
+          las estrellas lejanas, es más grande: <span class="nowrap">r_ergo = 1 + √(1 − a² cos²θ)</span>.
+        </p>
+
+        <h3>La luz</h3>
+        <p>
+          La luz no siente una fuerza: sigue geodésicas nulas. Escribimos el problema como un
+          Hamiltoniano que vale cero y lo integramos con un paso adaptativo; la trayectoria que ves es
+          la solución de esas ecuaciones, no una distorsión de pantalla.
+        </p>
+        <div class="eq" data-tex="H=\tfrac12\,g^{\mu\nu}p_\mu p_\nu=0">
+          <span class="eq-fallback">H = ½ g^μν p_μ p_ν = 0</span>
+        </div>
+        <div
+          class="eq"
+          data-tex="\frac{dx^i}{d\lambda}=\frac{\partial H}{\partial p_i},\qquad \frac{dp_i}{d\lambda}=-\frac{\partial H}{\partial x^i}"
+        >
+          <span class="eq-fallback">dxⁱ/dλ = ∂H/∂p_i, dp_i/dλ = −∂H/∂xⁱ</span>
+        </div>
+        <p>
+          La sombra no es un objeto: es la región del cielo cuyos rayos terminan en el horizonte. El
+          anillo de fotones es la luz que orbita una o más veces antes de escapar. Por eso el borde es
+          tan fino y tan brillante.
+        </p>
+
+        <h3>El disco</h3>
+        <p>
+          El disco es delgado y ópticamente grueso, en el plano ecuatorial. La materia orbita en
+          círculos keplerianos; el borde interno es el ISCO, la última órbita estable antes de caer. La
+          temperatura sigue el perfil de Shakura–Sunyaev, con borde interno de torque nulo.
+        </p>
+        <div class="eq" data-tex="Z_1=1+(1-a^2)^{1/3}\left[(1+a)^{1/3}+(1-a)^{1/3}\right]">
+          <span class="eq-fallback">Z₁ = 1 + (1 − a²)^(1/3) [(1+a)^(1/3) + (1−a)^(1/3)]</span>
+        </div>
+        <div class="eq" data-tex="Z_2=\sqrt{3a^2+Z_1^2}">
+          <span class="eq-fallback">Z₂ = √(3a² + Z₁²)</span>
+        </div>
+        <div
+          class="eq"
+          data-tex="r_{\mathrm{ISCO}}=3+Z_2-\sqrt{(3-Z_1)(3+Z_1+2Z_2)}"
+        >
+          <span class="eq-fallback">r_ISCO = 3 + Z₂ − √((3 − Z₁)(3 + Z₁ + 2Z₂))</span>
+        </div>
+        <div
+          class="eq"
+          data-tex="T(r)=T_{\mathrm{pico}}\left(\frac{r_{\mathrm{in}}}{r}\right)^{3/4} \left(1-\sqrt{\frac{r_{\mathrm{in}}}{r}}\right)^{1/4}\Big/0.488"
+        >
+          <span class="eq-fallback">T(r) = T_pico (r_in/r)^(3/4) (1 − √(r_in/r))^(1/4) / 0.488</span>
+        </div>
+        <p>
+          En el preset Película el disco se enfrió a 4500 K uniformes y no llega al ISCO: va de 9.26 M
+          a 18.70 M. En Física real el disco arranca en el ISCO (1.24 M), con un pico de 8000 K, y cae
+          hacia afuera.
+        </p>
+
+        <h3>El corrimiento</h3>
+        <p>
+          El disco gira a una fracción de la velocidad de la luz. El lado que se acerca se ve más azul
+          y más brillante; el que se aleja, más rojo y más débil. El factor g combina el redshift
+          gravitatorio, la dilatación orbital y el Doppler. La intensidad observada va como g⁴, no como
+          g.
+        </p>
+        <div
+          class="eq"
+          data-tex="g=\frac{\sqrt{1-\frac{3}{r}+\frac{2a}{r^{3/2}}}} {1+\frac{a-\xi}{r^{3/2}}},\qquad \xi=\frac{L_z}{E}"
+        >
+          <span class="eq-fallback">g = √(1 − 3/r + 2a/r^(3/2)) / (1 + (a − ξ)/r^(3/2)), ξ = L_z/E</span>
+        </div>
+        <div
+          class="eq"
+          data-tex="T_{\mathrm{obs}}=g\,T_{\mathrm{emit}},\qquad I_{\mathrm{obs}}=g^4\,I_{\mathrm{emit}}"
+        >
+          <span class="eq-fallback">T_obs = g T_emit, I_obs = g⁴ I_emit</span>
+        </div>
+        <p>
+          La película apagó este efecto. Por eso el disco de Gargantua se ve simétrico; el de Física
+          real, no.
+        </p>
+
+        <h3>La decisión de la película</h3>
+        <div class="note">
+          <strong>La concesión</strong>
+          <p>
+            Para que la imagen fuera legible, Nolan y Franklin pidieron dos concesiones: bajar el spin
+            de <span class="nowrap">a ≈ 1</span> —el que exige la dilatación de 1 hora = 7 años— a
+            <span class="nowrap">a = 0.6</span>, y apagar los corrimientos Doppler y gravitatorio. El
+            disco quedó simétrico, a 4500 K.
+          </p>
+          <p>
+            La imagen que recordás es la de la Figura 15a del paper de DNGR, no la de un agujero negro
+            real (Figura 15c). El preset Física real muestra la 15c.
+          </p>
+        </div>
+
+        <h3>Las cifras</h3>
+        <dl class="figures">
+          <dt>Masa</dt>
+          <dd>1.0 × 10⁸ M☉</dd>
+          <dt>Radio gravitacional M</dt>
+          <dd>1.48 × 10⁸ km · 0.99 AU</dd>
+          <dt>Radio de Schwarzschild r<sub>s</sub></dt>
+          <dd>2.95 × 10⁸ km · 1.97 AU</dd>
+          <dt>Horizonte (a = 0.6)</dt>
+          <dd>2.66 × 10⁸ km · 1.78 AU</dd>
+          <dt>Disco de la película</dt>
+          <dd>9.26–18.70 M · 9.1–18.5 AU</dd>
+          <dt>Cámara</dt>
+          <dd>74.1 M · 73 AU</dd>
+          <dt>Inclinación</dt>
+          <dd>86.56° · 3.44° sobre el plano</dd>
+        </dl>
+        <p class="footnote">
+          M = GM/c² en unidades geometrizadas. La imagen no cambia con la masa; solo cambian los
+          números en km y AU.
+        </p>
+
+        <h3>Fuentes</h3>
+        <ul class="sources">
+          <li>
+            James, von Tunzelmann, Franklin &amp; Thorne (2015).
+            <em>Gravitational lensing by spinning black holes in astrophysics, and in the movie
+            Interstellar.</em>
+            <a href="https://arxiv.org/abs/1502.03808" target="_blank" rel="noopener noreferrer">arXiv:1502.03808</a>.
+          </li>
+          <li>
+            Bardeen, Press &amp; Teukolsky (1972).
+            <em>Rotating Black Holes.</em>
+            ApJ 178, 347.
+          </li>
+          <li>
+            Luminet (1979).
+            <em>Image of a spherical black hole with thin accretion disk.</em>
+            A&amp;A 75, 228.
+          </li>
+          <li>
+            NASA/Goddard Space Flight Center Scientific Visualization Studio.
+            <em>Deep Star Maps 2020.</em>
+            <a href="https://svs.gsfc.nasa.gov/4851" target="_blank" rel="noopener noreferrer">SVS 4851</a>.
+          </li>
+        </ul>
+
+        <h3>Objetos / Agujeros negros</h3>
+        <p>
+          La pestaña <b>Agujeros negros</b> elige el objeto central: Gargantua (ficticio), Sgr A*, M87*,
+          Cygnus X-1, V404 Cygni, GRO J1655-40, Centaurus A, 3C 273, TON 618 y S5 0014+81. Se muestran masa,
+          spin estimado, distancia y tipo. En <b>Física real</b> el disco usa el spin y la temperatura de
+          display del objeto; <b>Película</b> queda como el look de Gargantua (a = 0.6) y <b>Schwarzschild</b>
+          fuerza a = 0. En <b>Estrella</b> el radio de marea se calcula con la masa del BH elegido
+          (p. ej. Sgr A* + Betelgeuse da r_t ≈ 229 M).
+        </p>
+        <p>
+          La escala es libre: la imagen no cambia con la masa (el horizonte y el ISCO se miden en M). Lo que
+          cambia es el spin, el disco modelo y el encuadre relativo de la estrella. Los spins son estimados y
+          varios son cotas; los estelares tienen incertidumbre. La temperatura del disco es de display
+          (10⁴–10⁵ K); los estelares físicos emiten en ~10⁷ K, que el tonemap comprime.
+        </p>
+        <p class="footnote">
+          Fuentes: EHT Collaboration 2019 (M87*), EHT 2022 (Sgr A*), Miller-Jones et al. 2021 (Cygnus X-1),
+          Casares &amp; Jonker 2014 (binarias), y estimaciones publicadas de spin para los cuásares. Valores
+          aproximados, no mediciones propias.
+        </p>
+
+        <h3>Objetos / Disrupción de marea</h3>
+        <p>
+          La pestaña <b>Objetos</b> elige la estrella que el agujero devora. El preset Estrella es un
+          <b>agujero negro inactivo</b>: sin disco luminoso. La única luz es la estrella, la corriente de
+          escombros, el flare del TDE, el starfield y las imágenes lenteadas. Contra ese cielo se ven la
+          sombra, el anillo de fotones y los arcos de la lente.
+        </p>
+        <p>
+          El radio de marea es <span class="nowrap">r<sub>t</sub> = R<sub>*</sub>(M<sub>BH</sub>/M<sub>☉</sub>)<sup>1/3</sup></span>
+          (catálogo: Sol 2.19 M, Sirio A 3.74 M, Próxima 0.34 M, Betelgeuse ≈ 1673 M, UY Scuti ≈ 3739 M).
+          Próxima tiene <span class="nowrap">r<sub>t</sub> &lt; r<sub>+</sub></span>: cae entera, sin corriente.
+          El Sol se disrumpe parcialmente junto al horizonte. La escala radial del dibujo está comprimida
+          (<span class="nowrap">r<sub>t</sub> ≈ 22 M</span>) para que la sombra (5 M) y la corriente entren en
+          cuadro; los valores físicos son los de la tabla.
+        </p>
+        <p>
+          La luz de la estrella y de la corriente se atenúa por <b>redshift gravitatorio</b>
+          <span class="nowrap">g = √(1 − 2M/r)</span>: <span class="nowrap">T<sub>obs</sub> = gT</span>,
+          <span class="nowrap">I ∝ g⁴</span>. Al cruzar <span class="nowrap">r<sub>+</sub></span> la fuente se
+          remueve: quedan el anillo/arco lensado, el starfield y un flare que decae como
+          <span class="nowrap">t<sup>−5/3</sup></span>. El time-lapse comprime días en segundos.
+        </p>
+        <p class="footnote">
+          Modelo de test-particles: órbitas keplerianas, no geodésicas timelike exactas, sin MHD ni
+          circularización real. Los radios y tamaños en pantalla son visuales; M, R y T<sub>eff</sub> son
+          aproximados (NASA/IAU) y UY Scuti tiene radio incierto. El redshift se aplica con g estático por
+          fuente. No hay disco en este modo. La corriente se adelgaza para visualizar la cinta; las imágenes múltiples y el anillo de fotones son reales. La estrella es un <b>fluido/plasma</b>: la deformación de marea es afín y cualitativa (eje radial estirado, transversal comprimido; Carter &amp; Luminet), con superficie animada por ruido; no es MHD.
+        </p>
+        <ul class="sources">
+          <li>Luminet (1979). <em>Image of a spherical black hole with thin accretion disk.</em> A&amp;A 75, 228.</li>
+          <li>Rees (1988). <em>Tidal disruption of stars by black holes.</em> Nature 333, 523.</li>
+          <li>Phinney (1989). <em>Manifestations of a massive black hole in the Galactic Center.</em> IAU 136.</li>
+          <li>Cunningham (1975). <em>The effects of redshifts and focusing on the spectrum...</em> ApJ 202, 788.</li>
+          <li>Lodato &amp; Rossi (2011). <em>Multiband light curves of tidal disruptions.</em> MNRAS 410, 359.</li>
+        </ul>
+
+        <h3>Objetos / Galaxias</h3>
+        <p class="footnote">
+          Cámara: cerca del agujero negro el "cerca útil" es <span class="nowrap">r ≈ 20–25 M</span>; a r ≤ 10 M
+          mirando al BH la sombra angular supera el campo de visión y el encuadre es negro por física, no por un
+          límite del render.
+        </p>
+        <p>
+          La pestaña <b>Galaxias</b> coloca una imagen astronómica real como parche de cielo: Andrómeda, Sombrero,
+          Remolino, Triángulo, Cangrejo, Orión, Águila, Carina, Gran Nube de Magallanes y Centaurus A. El parche se
+          muestrea en la dirección de escape de cada rayo, así que la lente, los arcos y el anillo de Einstein se
+          forman con la misma geodésica que el resto de la escena; no es una segunda física.
+        </p>
+        <p>
+          Es un recorte 2D real, no una reconstrucción 3D del objeto. El tamaño angular es aproximado y los objetos
+          pequeños se agrandan para que se vean (declarado): la escala de pantalla no es la escala real. El parche
+          lleva una máscara elíptica suave para que no se vea el borde rectangular del recorte. Se puede orbitar
+          para hacerlos pasar por la lente; funciona con el starfield y con el modo ASCII.
+        </p>
+        <p class="footnote">
+          Imágenes de Wikimedia Commons (NASA/ESA/Hubble/ESO), créditos y licencias en CREDITS.md. Posiciones y
+          tamaños aproximados; no se inventaron objetos ni datos.
+        </p>
+
+        <h3>La vista ASCII</h3>
+        <p>
+          El botón ASCII es un modo de display, no una segunda física: la misma escena se renderiza a
+          una grilla de caracteres y la luminancia se mapea a una rampa de diez niveles
+          (<code> .:-=+*#%@</code>). El render baja a una grilla de caracteres que sigue al viewport (200×108 en
+          escritorio, 110×152 en un teléfono de 390×844, con celdas de 0.6×0.92 em) y se
+          actualiza a 13 fps; el tonemap es el mismo. Se vuelve con el botón «Luz».
+        </p>
+
+        <p class="honesty">
+          Geodésicas nulas exactas. El color del cuerpo negro usa una aproximación de cromaticidad; la
+          textura del disco es procedural; el bloom, el grano y el tono son decisiones de display. La
+          intensidad se muestra con el rango comprimido para que el lado que se acerca no queme la
+          imagen: el corrimiento g y el perfil T(r) son los calculados, y el color sí usa gT. No es una
+          foto.
+        </p>
+      </div>
+    </aside>
+
+    <div class="loader" id="loader" role="status" aria-live="polite" aria-busy="true" aria-label="Cargando la simulación">
+      <svg class="loader-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="12" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"
+          stroke-dasharray="63 13" />
+      </svg>
+      <p class="loader-title">Trazando geodésicas</p>
+      <p class="loader-progress" id="loaderProgress">Cargando</p>
+      <p class="loader-slow" id="loaderSlow" hidden>Seguimos cargando el cielo profundo.</p>
+    </div>
+
+    <section class="fallback" id="fallback" role="alert" hidden>
+      <div class="fallback-inner">
+        <h2>No se pudo iniciar la simulación</h2>
+        <p>
+          Este navegador no puede ejecutar WebGL2. Probá con Chrome, Edge o Firefox actualizados, o
+          activá la aceleración por hardware.
+        </p>
+        <figure class="fallback-poster" id="fallbackPoster" hidden>
+          <img src="./poster.webp" alt="Fotograma del render: la sombra del agujero negro, el disco de acreción y su arco lensado." width="1600" height="900" />
+          <figcaption>Fotograma de referencia</figcaption>
+        </figure>
+        <button class="btn-solid" id="retryBtn" type="button">Reintentar</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="alert" hidden>
+      Se perdió el contexto gráfico. <a href="./">Recargar</a>
+    </div>
+
+    <noscript>
+      <div class="fallback" role="alert">
+        <div class="fallback-inner">
+          <h2>No se pudo iniciar la simulación</h2>
+          <p>Esta simulación necesita JavaScript y WebGL2 para trazar las geodésicas.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="objects-scrim" id="objectsScrim" hidden></div>
+    <section class="objects" id="objects" role="dialog" aria-modal="true" aria-labelledby="objectsTitle" hidden>
+      <header>
+        <h2 id="objectsTitle">Objetos</h2>
+        <button class="u-btn" id="objectsClose" type="button">Cerrar</button>
+      </header>
+      <div class="objects-tabs" role="tablist" aria-label="Categorías">
+        <button class="u-btn tab" type="button" role="tab" data-tab="stars" aria-selected="true">Estrellas</button>
+        <button class="u-btn tab" type="button" role="tab" data-tab="bh" aria-selected="false">Agujeros negros</button>
+        <button class="u-btn tab" type="button" role="tab" data-tab="gal" aria-selected="false">Galaxias</button>
+      </div>
+      <div class="objects-list" id="objectsList" role="tabpanel"></div>
+      <p class="objects-note">La estrella elegida es la que el agujero devora en el preset Estrella (BH inactivo).</p>
+    </section>
+  </body>
+</html>

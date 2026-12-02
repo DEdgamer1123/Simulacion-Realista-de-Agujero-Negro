@@ -1,0 +1,23 @@
+{
+  "name": "gargantua",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Simulación en tiempo real de un agujero negro de Kerr",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "validate": "node scripts/validate-cpu.mjs",
+    "poster": "node scripts/capture-poster.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "katex": "^0.16.11"
+  }
+}
