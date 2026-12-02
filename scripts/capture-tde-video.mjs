@@ -17,8 +17,8 @@ const browser = await chromium.launch({
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 page.on("pageerror", (e) => console.log("PAGEERR", e.message));
-await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
-await page.waitForFunction(() => window.__gargantua?.ready?.(), null, { timeout: 90000 });
+await page.goto("http://localhost:4173/", { waitUntil: "commit", timeout: 120000 });
+await page.waitForFunction(() => window.__gargantua?.ready?.(), null, { timeout: 120000 });
 await page.waitForTimeout(2500);
 await page.mouse.move(640, 360);
 await page.evaluate(() => window.__gargantua.setPreset("star"));
@@ -32,8 +32,12 @@ while (Date.now() - t0 < 58000) {
   const wait = target - Date.now();
   if (wait > 0) await page.waitForTimeout(wait);
 }
-const st = await page.evaluate(() => window.__gargantua.tdeDbg());
-console.log("frames", i, "t", st.t.toFixed(1), st.phase);
+const st = await page.evaluate(() => {
+  const g = window.__gargantua;
+  const d = g?.tdeDbg?.() ?? { t: 58, phase: "?" };
+  const s = g?.stats?.() ?? { medianMs: 16 };
+  return { t: d.t, phase: d.phase, fps: Math.round(1000 / s.medianMs) };
+});
 await browser.close();
 
 const run = (args) => {

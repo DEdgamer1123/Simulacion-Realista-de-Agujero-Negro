@@ -25,7 +25,7 @@
 
 <div align="center">
   <img src="docs/tde.gif" alt="Disrupción de marea de una estrella por el agujero negro" width="100%">
-  <p><a href="docs/tde.mp4"><strong>▶ Ver el video completo (MP4, 15 s)</strong></a></p>
+  <p><a href="docs/tde.mp4"><strong>▶ Ver el video completo (MP4, 12 s)</strong></a></p>
 </div>
 
 Una gigante entra en una órbita excéntrica, se estira por la marea, se desgarra en una corriente de plasma, la corriente se envuelve alrededor de la sombra, circulariza y alimenta el disco. El agujero negro está **sin disco** en este modo: la única luz es la estrella, la corriente, el flare y el fondo lentado. Así se ve el engullimiento y lo que queda de la luz.
@@ -47,16 +47,16 @@ La estrella es un **fluido/plasma**: deformación de marea afín (Carter & Lumin
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/hero.webp" alt="Preset Película"><br><sub><b>Película</b> — la imagen de Gargantua: a=0.6, disco 9.26–18.70 M, 4500 K, sin corrimientos.</sub></td>
+    <td width="50%"><img src="docs/hero.webp" alt="Preset Película"><br><sub><b>Película</b> — la imagen de <i>Interstellar</i>: a=0.6, disco 9.26–18.70 M, 4500 K, sin corrimientos.</sub></td>
     <td width="50%"><img src="docs/real.webp" alt="Física real"><br><sub><b>Física real</b> — Sgr A*: disco caliente, Doppler, beaming g⁴ y sombra en D.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/star.webp" alt="Estrella / TDE"><br><sub><b>Estrella</b> — el TDE oscuro: corriente y anillo de fotones; la estrella como única luz.</sub></td>
-    <td width="50%"><img src="docs/ascii.webp" alt="Vista ASCII"><br><sub><b>Vista ASCII</b> — 720×300 glifos de 2×3 px, color tonemapeado, 60 fps.</sub></td>
+    <td width="50%"><img src="docs/ascii.webp" alt="Vista ASCII del TDE"><br><sub><b>Vista ASCII</b> — el TDE con la estrella y la estela de luz; 720×300 glifos de 2×3 px, color, 60 fps.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/galaxy.webp" alt="Galaxia de fondo"><br><sub><b>Galaxias</b> — Andrómeda real, lentada a 9° del centro; arcos de Einstein.</sub></td>
-    <td width="50%"><img src="docs/presets.webp" alt="Los cuatro presets"><br><sub><b>Cuatro presets</b> — Película · Física real · Schwarzschild · Estrella.</sub></td>
+    <td width="50%"><img src="docs/presets.webp" alt="Los cuatro presets"><br><sub><b>Cuatro presets</b> — Película (<i>Interstellar</i>) · Física real · Schwarzschild · Estrella.</sub></td>
   </tr>
 </table>
 
@@ -66,7 +66,7 @@ La estrella es un **fluido/plasma**: deformación de marea afín (Carter & Lumin
 
 - **Geodésicas nulas exactas de Kerr** en Boyer–Lindquist, no una distorsión de pantalla. Cada píxel integra la luz con RK4 en tiempo de Mino y una tetrada de observador estático.
 - **Sombra `3√3 M` con 0.024% de error** a `a=0`, límite Schwarzschild a 0.316 px, ISCO/horizonte exactos y `g = 0.707107` en el control.
-- **Doppler y beaming `g⁴`** con el factor de Cunningham; el preset Película apaga los corrimientos, como hizo el film.
+- **Doppler y beaming `g⁴`** con el factor de Cunningham; el preset **Película** reproduce la imagen de *Interstellar* (a=0.6, 4500 K, sin corrimientos), mientras Física real usa el disco caliente.
 - **Lente real** del cielo, las galaxias, la estrella y la corriente: imágenes múltiples, anillo de Einstein, anillo de fotones y oclusión por el disco.
 - **30 objetos**: 10 estrellas, 10 agujeros negros y 10 galaxias/nebulosas con datos reales aproximados.
 - **TDE con agujero negro inactivo**: sin disco; estrella, corriente, flare y redshift `√(1−2M/r)`, `I∝g⁴`.
@@ -228,7 +228,7 @@ Nota actual: **94/100** en realismo + exactitud + física. Un 100 literal en tie
 - **Galaxias/nebulosas:** imágenes de Wikimedia Commons; licencias y autores en [`CREDITS.md`](CREDITS.md).
 - **Física:** James, von Tunzelmann, Franklin & Thorne (2015); Bardeen, Press & Teukolsky (1972); Carter (1968); Cunningham (1975); Luminet (1979); Carter & Luminet (1982/83); Rees (1988); Phinney (1989); Lodato & Rossi (2011); Guillochon & Ramirez-Ruiz (2013).
 - **Tipografía:** Archivo (Omnibus-Type, OFL); IBM Plex Mono; KaTeX (MIT).
-- **Nota:** no se reproducen fotogramas de *Interstellar*; todas las imágenes son el render de la app.
+- **Nota:** no se reproducen fotogramas de *Interstellar*; la imagen de **Película** es una recreación del Gargantua del film, y todas las imágenes son el render de la app.
 
 ## Licencia
 
