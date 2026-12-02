@@ -52,7 +52,7 @@ La estrella es un **fluido/plasma**: deformación de marea afín (Carter & Lumin
   </tr>
   <tr>
     <td width="50%"><img src="docs/star.webp" alt="Estrella / TDE"><br><sub><b>Estrella</b> — el TDE oscuro: corriente y anillo de fotones; la estrella como única luz.</sub></td>
-    <td width="50%"><img src="docs/ascii.webp" alt="Vista ASCII del TDE"><br><sub><b>Vista ASCII</b> — el TDE con la estrella y la estela de luz; 720×300 glifos de 2×3 px, color, 60 fps.</sub></td>
+    <td width="50%"><img src="docs/ascii.webp" alt="Vista ASCII en Schwarzschild"><br><sub><b>Vista ASCII</b> — Schwarzschild (a=0): el disco y la sombra circular; 720×300 glifos de 2×3 px, color, 60 fps.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/galaxy.webp" alt="Galaxia de fondo"><br><sub><b>Galaxias</b> — Andrómeda real, lentada a 9° del centro; arcos de Einstein.</sub></td>
@@ -61,6 +61,8 @@ La estrella es un **fluido/plasma**: deformación de marea afín (Carter & Lumin
 </table>
 
 ---
+
+> **Película vs Schwarzschild.** **Película** usa el spin del film (`a=0.6`); **Schwarzschild** usa `a=0`. El disco es el mismo (`9.26–18.70 M`, 4500 K, sin corrimientos) para aislar el spin: la sombra pasa de D a circular, el horizonte de 1.80 a 2.00 M y el ISCO de 3.83 a 6.00 M. Película es la imagen de *Interstellar*; Schwarzschild es la referencia sin rotación.
 
 ## Lo que hace distinto a este render
 
